@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head th:replace="~{common/layout :: head(${course != null ? 'Sửa khóa học' : 'Thêm khóa học'})}"></head>
+<body>
+
+<header th:replace="~{common/layout :: header}"></header>
+
+<div id="lc-layout">
+  <nav th:replace="~{common/layout :: sidebar}"></nav>
+
+  <main id="lc-main" class="main">
+    <div class="pagetitle">
+      <h1 th:text="${course != null ? 'Sửa khóa học' : 'Thêm khóa học mới'}">Khóa học</h1>
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Home</a></li>
+          <li class="breadcrumb-item"><a th:href="@{/admin/courses}">Khóa học</a></li>
+          <li class="breadcrumb-item active" th:text="${course != null ? 'Sửa khóa học' : 'Thêm mới'}"></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section">
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-body pt-4">
+              <h5 class="card-title" th:text="${course != null ? 'Sửa khóa học' : 'Thêm khóa học mới'}"></h5>
+
+              <form th:action="@{/admin/courses/save}" method="post" id="courseForm" novalidate>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${course != null}" th:value="${course.id}"/>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">
+                    Tên khóa học <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" name="name" class="form-control"
+                         placeholder="Ví dụ: IELTS Target 6.5"
+                         th:value="${course?.name}"
+                         required maxlength="150">
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Mô tả</label>
+                  <textarea name="description" class="form-control" rows="3"
+                            placeholder="Mô tả ngắn về khóa học..."
+                            th:text="${course?.description}"></textarea>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                      Cấp độ <span class="text-danger">*</span>
+                    </label>
+                    <select name="levelId" class="form-select" required>
+                      <option value="">-- Chọn cấp độ --</option>
+                      <option th:each="lv : ${levels}"
+                              th:value="${lv.id}"
+                              th:text="${lv.name}"
+                              th:selected="${course != null and course.levelId == lv.id}">
+                      </option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Giáo viên phụ trách</label>
+                    <select name="teacherId" class="form-select">
+                      <option value="">-- Chưa phân công --</option>
+                      <option th:each="t : ${teachers}"
+                              th:value="${t.id}"
+                              th:text="${t.fullName}"
+                              th:selected="${course != null and course.teacherId == t.id}">
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                      Số tuần học <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="durationWeeks" class="form-control"
+                           min="1" max="52" required
+                           th:value="${course != null ? course.durationWeeks : 12}">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                      Học phí (đ) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="tuitionFee" class="form-control"
+                           min="0" step="100000" required
+                           th:value="${course != null ? course.tuitionFee : 0}">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                      Sĩ số tối đa <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="maxStudents" class="form-control"
+                           min="1" max="100" required
+                           th:value="${course != null ? course.maxStudents : 20}">
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox"
+                           name="active" id="isActive"
+                           th:checked="${course == null or course.active}">
+                    <label class="form-check-label fw-semibold" for="isActive">
+                      Hiển thị cho học viên đăng ký
+                    </label>
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>
+                    <span th:text="${course != null ? 'Lưu thay đổi' : 'Thêm khóa học'}"></span>
+                  </button>
+                  <a th:href="@{/admin/courses}" class="btn btn-secondary">Hủy</a>
+                </div>
+
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer th:replace="~{common/layout :: footer}"></footer>
+<div th:replace="~{common/layout :: scripts}"></div>
+
+<script>
+document.getElementById('courseForm').addEventListener('submit', function(e) {
+  const name  = this.querySelector('[name=name]').value.trim();
+  const level = this.querySelector('[name=levelId]').value;
+  if (!name || !level) {
+    e.preventDefault();
+    alert('Vui lòng điền đầy đủ các trường bắt buộc (*)');
+  }
+});
+</script>
+</body>
+</html>

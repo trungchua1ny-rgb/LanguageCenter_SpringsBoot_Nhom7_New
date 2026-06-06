@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head th:replace="~{common/layout :: head('Quản lý Khóa học')}"></head>
+<body>
+
+<header th:replace="~{common/layout :: header}"></header>
+
+<div id="lc-layout">
+  <nav th:replace="~{common/layout :: sidebar}"></nav>
+
+  <main id="lc-main" class="main">
+
+    <div class="pagetitle">
+      <h1>Quản lý Khóa học</h1>
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Home</a></li>
+          <li class="breadcrumb-item active">Khóa học</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="card">
+            <div class="card-body">
+
+              <div class="d-flex justify-content-between align-items-center pt-3 mb-3">
+                <div>
+                  <h5 class="card-title mb-0">Danh sách khóa học</h5>
+                  <p class="text-muted mb-0" style="font-size:13px">
+                    Tổng cộng <strong th:text="${#lists.size(courses)}">0</strong> khóa học
+                  </p>
+                </div>
+                <a th:href="@{/admin/courses/new}" class="btn btn-primary btn-sm">
+                  <i class="bi bi-plus-circle me-1"></i>Thêm khóa học
+                </a>
+              </div>
+
+              <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show py-2">
+                <i class="bi bi-check-circle me-1"></i>
+                <span th:text="${successMsg}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+              <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show py-2">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                <span th:text="${errorMsg}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+
+              <div th:if="${#lists.isEmpty(courses)}" class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>Chưa có khóa học nào.
+              </div>
+
+              <div th:unless="${#lists.isEmpty(courses)}" class="table-responsive">
+                <table class="table table-hover align-middle" style="font-size:14px">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width:40px">#</th>
+                      <th>Tên khóa học</th>
+                      <th>Cấp độ</th>
+                      <th>Giáo viên</th>
+                      <th>Số tuần</th>
+                      <th>Học phí</th>
+                      <th>Sĩ số</th>
+                      <th>Trạng thái</th>
+                      <th style="width:120px">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="c, s : ${courses}">
+                      <td class="text-muted" th:text="${s.count}">1</td>
+                      <td>
+                        <div class="fw-semibold" th:text="${c.name}"></div>
+                        <div class="text-muted" style="font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+                             th:text="${c.description}"></div>
+                      </td>
+                      <td>
+                        <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary"
+                              style="font-size:11px" th:text="${c.levelName}"></span>
+                      </td>
+                      <td>
+                        <span th:if="${c.teacherName != null and !#strings.isEmpty(c.teacherName)}"
+                              th:text="${c.teacherName}"></span>
+                        <span th:unless="${c.teacherName != null and !#strings.isEmpty(c.teacherName)}"
+                              class="text-muted">Chưa phân công</span>
+                      </td>
+                      <td th:text="${c.durationWeeks} + ' tuần'"></td>
+                      <td class="fw-semibold text-primary">
+                        <span th:text="${#numbers.formatInteger(c.tuitionFee, 0, 'COMMA')}"></span>đ
+                      </td>
+                      <td th:text="${c.maxStudents}"></td>
+                      <td>
+                        <span th:if="${c.active}"  class="badge bg-success">Đang mở</span>
+                        <span th:unless="${c.active}" class="badge bg-secondary">Đã ẩn</span>
+                      </td>
+                      <td>
+                        <a th:href="@{/admin/courses/{id}/edit(id=${c.id})}"
+                           class="btn btn-sm btn-outline-primary py-0 px-2 me-1" title="Sửa">
+                          <i class="bi bi-pencil"></i>
+                        </a>
+                        
+                        <button class="btn btn-sm btn-outline-danger py-0 px-2"
+                                title="Xóa"
+                                th:data-id="${c.id}"
+                                th:data-name="${c.name}"
+                                onclick="confirmDelete(this)">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header border-0">
+            <h6 class="modal-title fw-bold">Xác nhận xóa</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body pt-0">
+            <p class="mb-1">Bạn muốn xóa khóa học:</p>
+            <p class="fw-bold" id="delete-course-name"></p>
+            <div class="alert alert-warning py-2 mb-0" style="font-size:13px">
+              <i class="bi bi-exclamation-triangle me-1"></i>
+              Nếu đã có lớp học sử dụng, khóa học sẽ bị <strong>ẩn</strong> thay vì xóa hẳn.
+            </div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button class="btn btn-light btn-sm" data-bs-dismiss="modal">Hủy</button>
+            
+            <form id="deleteForm" method="post">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit" class="btn btn-danger btn-sm">Xác nhận xóa</button>
+            </form>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer th:replace="~{common/layout :: footer}"></footer>
+<div th:replace="~{common/layout :: scripts}"></div>
+
+<script>
+function confirmDelete(btn) {
+  // 1. Lấy id và name từ nút bấm
+  const id = btn.getAttribute('data-id');
+  const name = btn.getAttribute('data-name');
+  
+  // 2. Gắn thẳng id vào đường dẫn của form (chuẩn RESTful /admin/courses/delete/{id})
+  document.getElementById('deleteForm').action = '/admin/courses/delete/' + id;
+  
+  // 3. Hiển thị tên khóa học lên modal
+  document.getElementById('delete-course-name').textContent = name;
+  
+  // 4. Mở modal lên
+  new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+</body>
+</html>

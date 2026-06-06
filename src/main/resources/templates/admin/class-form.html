@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head th:replace="~{common/layout :: head(${classObj != null ? 'Sửa lớp học' : 'Thêm lớp học'})}"></head>
+<body>
+
+<header th:replace="~{common/layout :: header}"></header>
+
+<div id="lc-layout">
+  <nav th:replace="~{common/layout :: sidebar}"></nav>
+
+  <main id="lc-main" class="main">
+    <div class="pagetitle">
+      <h1 th:text="${classObj != null ? 'Sửa lớp học' : 'Thêm lớp học mới'}">Lớp học</h1>
+    </div>
+
+    <section class="section">
+      <div class="row">
+        <div class="col-lg-7">
+          <div class="card">
+            <div class="card-body pt-4">
+              <form th:action="@{/admin/classes/save}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="id" th:if="${classObj != null}" th:value="${classObj.id}"/>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Tên lớp <span class="text-danger">*</span></label>
+                  <input type="text" name="className" class="form-control" required th:value="${classObj?.className}">
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Khóa học <span class="text-danger">*</span></label>
+                  <select name="courseId" class="form-select" required>
+                    <option value="">-- Chọn khóa học --</option>
+                    <option th:each="co : ${courses}" th:value="${co.id}" th:text="${co.name}" th:selected="${classObj != null and classObj.courseId == co.id}"></option>
+                  </select>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Ngày khai giảng</label>
+                    <input type="date" name="startDate" class="form-control" th:value="${classObj?.startDate}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Ngày kết thúc</label>
+                    <input type="date" name="endDate" class="form-control" th:value="${classObj?.endDate}">
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label fw-semibold">Trạng thái</label>
+                  <select name="status" class="form-select">
+                    <option value="upcoming" th:selected="${classObj?.status == 'upcoming'}">Sắp khai giảng</option>
+                    <option value="ongoing"  th:selected="${classObj?.status == 'ongoing'}">Đang học</option>
+                    <option value="finished" th:selected="${classObj?.status == 'finished'}">Đã kết thúc</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Lưu</button>
+                <a th:href="@{/admin/classes}" class="btn btn-secondary">Hủy</a>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer th:replace="~{common/layout :: footer}"></footer>
+<div th:replace="~{common/layout :: scripts}"></div>
+</body>
+</html>

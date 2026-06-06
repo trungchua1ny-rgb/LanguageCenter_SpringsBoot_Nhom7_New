@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+
+<%-- FIX: <style> phải ở NGOÀI head th:replace, đặt vào <main> hoặc dùng th:block --%>
+<head th:replace="~{common/layout :: head('Dashboard - Học viên')}"></head>
+
+<body>
+<header th:replace="~{common/layout :: header}"></header>
+<div id="lc-layout">
+  <nav th:replace="~{common/layout :: sidebar}"></nav>
+  <main id="lc-main" class="main">
+
+  <%-- FIX: style đặt trong <main>, không trong <head th:replace> --%>
+  <style>
+    .dash-grid { display:grid; grid-template-columns:1fr 280px; gap:20px; align-items:start; }
+    .stat-grid  { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+    .stat-card  { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:16px;
+                  display:flex; flex-direction:column; align-items:center; gap:8px;
+                  transition:box-shadow .2s,transform .2s; }
+    .stat-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); transform:translateY(-2px); }
+    .stat-label { font-size:12px; color:#6b7280; text-align:center; }
+    .stat-value { font-size:22px; font-weight:800; color:#1a1a2e; line-height:1; }
+    .stat-unit  { font-size:12px; font-weight:500; color:#6b7280; }
+
+    /* FIX CHÍNH: kích thước SVG phải cứng, không dùng CSS var */
+    .ring-wrap { position:relative; width:80px; height:80px; flex-shrink:0; margin:0 auto; }
+    .ring-wrap svg { width:80px; height:80px; transform:rotate(-90deg); display:block; }
+    .ring-bg  { fill:none; stroke:#bbdefb; stroke-width:6; }
+    .ring-val { fill:none; stroke-width:6; stroke-linecap:round;
+                stroke-dasharray:220; transition:stroke-dashoffset 1s ease; }
+    .ring-center { position:absolute; top:50%; left:50%;
+                   transform:translate(-50%,-50%); text-align:center; }
+    .ring-icon { font-size:20px; color:#1e88e5; }
+
+    .schedule-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; margin-bottom:20px; }
+    .schedule-row  { display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:12px;
+                     padding:12px 16px; border-bottom:1px solid #e5e7eb; align-items:center; }
+    .schedule-row:last-child { border-bottom:none; }
+    .schedule-row:hover { background:#e3f2fd; }
+    .sch-time { font-size:12px; color:#6b7280; }
+    .sch-code { font-weight:700; font-size:14px; color:#1a1a2e; }
+    .btn-enter { padding:6px 14px; background:#fff; border:1.5px solid #1e88e5;
+                 border-radius:6px; color:#1e88e5; font-size:12px; font-weight:600;
+                 cursor:pointer; transition:background .15s,color .15s; white-space:nowrap; }
+    .btn-enter:hover { background:#1e88e5; color:#fff; }
+
+    .course-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .course-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:14px;
+                   transition:box-shadow .2s,transform .15s; }
+    .course-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); transform:translateY(-2px); }
+    .course-code { font-weight:800; font-size:15px; color:#1a1a2e; margin-bottom:8px; }
+    .course-info { display:flex; gap:6px; align-items:flex-start; margin-bottom:5px; }
+    .course-info i { color:#6b7280; flex-shrink:0; margin-top:1px; font-size:12px; }
+    .course-info span { font-size:12px; color:#6b7280; line-height:1.4; }
+    .course-footer { display:flex; gap:16px; margin-top:10px; padding-top:10px; border-top:1px solid #e5e7eb; }
+    .course-stat { text-align:center; }
+    .course-stat-label { font-size:9px; font-weight:700; text-transform:uppercase;
+                         letter-spacing:.5px; color:#9ca3af; display:block; }
+    .course-stat-val { font-size:13px; font-weight:700; color:#1e88e5; }
+
+    .right-panel { display:flex; flex-direction:column; gap:16px; }
+    .panel-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:16px; }
+    .quick-links { display:flex; flex-direction:column; gap:6px; }
+    .quick-link { display:flex; align-items:center; gap:10px; padding:9px 12px;
+                  border-radius:8px; background:#f4f6f9; color:#1a1a2e; text-decoration:none;
+                  font-size:13px; font-weight:500; transition:background .15s,color .15s; }
+    .quick-link:hover { background:#e3f2fd; color:#1e88e5; }
+    .quick-link i { color:#1e88e5; font-size:15px; }
+    .attend-item { display:flex; align-items:center; gap:8px; font-size:12px; color:#6b7280; margin-bottom:6px; }
+    .attend-dot  { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .lc-section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .lc-section-title  { font-size:16px; font-weight:700; color:#1a1a2e; }
+    .lc-view-all { font-size:12px; color:#1e88e5; text-decoration:none; font-weight:500; }
+    .lc-view-all:hover { text-decoration:underline; }
+  </style>
+
+    <div class="dash-grid fade-in-up">
+
+      <!-- CỘT TRÁI -->
+      <div>
+
+        <!-- STAT RINGS -->
+        <div class="stat-grid">
+
+          <div class="stat-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 80 80" width="80" height="80">
+                <circle class="ring-bg" cx="40" cy="40" r="35"/>
+                <circle class="ring-val" cx="40" cy="40" r="35" stroke="#1e88e5"
+                        style="stroke-dashoffset:66"/>
+              </svg>
+              <div class="ring-center"><i class="bi bi-clock ring-icon"></i></div>
+            </div>
+            <div class="stat-value">
+              <span th:text="${totalHours ?: 0}"></span>
+              <span class="stat-unit">Giờ</span>
+            </div>
+            <div class="stat-label">Thời gian học</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 80 80" width="80" height="80">
+                <circle class="ring-bg" cx="40" cy="40" r="35"/>
+                <circle class="ring-val" cx="40" cy="40" r="35" stroke="#f59e0b"
+                        style="stroke-dashoffset:132"/>
+              </svg>
+              <div class="ring-center"><i class="bi bi-book ring-icon" style="color:#f59e0b"></i></div>
+            </div>
+            <div class="stat-value" th:text="${activeCount ?: 0}"></div>
+            <div class="stat-label">Đang học</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 80 80" width="80" height="80">
+                <circle class="ring-bg" cx="40" cy="40" r="35"/>
+                <circle class="ring-val" cx="40" cy="40" r="35" stroke="#06b6d4"
+                        style="stroke-dashoffset:154"/>
+              </svg>
+              <div class="ring-center"><i class="bi bi-hourglass-split ring-icon" style="color:#06b6d4"></i></div>
+            </div>
+            <div class="stat-value" th:text="${upcomingCount ?: 0}"></div>
+            <div class="stat-label">Sắp khai giảng</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 80 80" width="80" height="80">
+                <circle class="ring-bg" cx="40" cy="40" r="35"/>
+                <circle class="ring-val" cx="40" cy="40" r="35" stroke="#10b981"
+                        style="stroke-dashoffset:88"/>
+              </svg>
+              <div class="ring-center"><i class="bi bi-patch-check ring-icon" style="color:#10b981"></i></div>
+            </div>
+            <div class="stat-value" th:text="${finishedCount ?: 0}"></div>
+            <div class="stat-label">Hoàn thành</div>
+          </div>
+        </div>
+
+        <!-- LỊCH HỌC TIẾP THEO -->
+        <div class="lc-section-header mt-4">
+          <div class="lc-section-title">Lịch học tiếp theo</div>
+          <a th:href="@{/student/schedule}" class="lc-view-all">Xem tất cả &gt;</a>
+        </div>
+        <div class="schedule-card">
+          <div class="schedule-row" style="opacity:.5">
+            <div>
+              <div class="sch-time">Thời khóa biểu tuần này</div>
+              <div class="sch-code">Xem chi tiết tại trang TKB</div>
+            </div>
+            <div style="font-size:13px;color:#6b7280">—</div>
+            <div style="font-size:12px;color:#6b7280">—</div>
+            <a th:href="@{/student/schedule}" class="btn-enter">Xem TKB</a>
+          </div>
+        </div>
+
+        <!-- KHÓA HỌC CỦA TÔI -->
+        <div class="lc-section-header mt-4">
+          <div class="lc-section-title">Khóa học của tôi</div>
+          <a th:href="@{/student/my-classes}" class="lc-view-all">Xem tất cả &gt;</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(myClasses)}"
+             style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;
+                    padding:40px;text-align:center;color:#6b7280;">
+          <i class="bi bi-inbox" style="font-size:2.5rem;color:#bbdefb;display:block;margin-bottom:10px;"></i>
+          <p>Bạn chưa đăng ký lớp nào.</p>
+          <a th:href="@{/student/courses}"
+             style="display:inline-block;margin-top:8px;padding:8px 20px;
+                    background:#1e88e5;color:#fff;border-radius:8px;
+                    text-decoration:none;font-size:13px;font-weight:600;">
+            Xem khóa học đang mở
+          </a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(myClasses)}" class="course-grid">
+          <div th:each="cl, stat : ${myClasses}" th:if="${stat.index < 6}" class="course-card">
+            <div class="course-code" th:text="${cl.schoolClass?.className}"></div>
+            <div class="course-info">
+              <i class="bi bi-journal-bookmark"></i>
+              <span th:text="${cl.schoolClass?.course?.name ?: 'Chưa có thông tin'}"></span>
+            </div>
+            <div class="course-info">
+              <i class="bi bi-calendar3"></i>
+              <span th:text="'Khai giảng: ' + (cl.schoolClass?.startDate ?: '—')"></span>
+            </div>
+            <div class="course-info">
+              <i class="bi bi-circle-fill"
+                 th:style="${cl.classStatus == 'ongoing'  ? 'color:#16a34a;font-size:8px' :
+                             cl.classStatus == 'upcoming' ? 'color:#1e88e5;font-size:8px' :
+                                                            'color:#9ca3af;font-size:8px'}"></i>
+              <span>
+                <strong th:style="${cl.classStatus == 'ongoing'  ? 'color:#16a34a' :
+                                    cl.classStatus == 'upcoming' ? 'color:#1e88e5' :
+                                    cl.classStatus == 'finished' ? 'color:#dc2626' : 'color:#6b7280'}"
+                        th:text="${cl.classStatus == 'ongoing'  ? 'Đang học' :
+                                   cl.classStatus == 'upcoming' ? 'Sắp khai giảng' :
+                                   cl.classStatus == 'finished' ? 'Đã kết thúc' : cl.classStatus}">
+                </strong>
+              </span>
+            </div>
+            <div class="course-footer">
+              <div class="course-stat">
+                <span class="course-stat-label">Thanh toán</span>
+                <span class="course-stat-val"
+                      th:text="${cl.paymentStatus == 'paid' ? 'Đã TT' : 'Chờ TT'}"
+                      th:style="${cl.paymentStatus == 'paid' ? 'color:#16a34a' : 'color:#f59e0b'}">
+                </span>
+              </div>
+              <div class="course-stat">
+                <span class="course-stat-label">Chuyên cần</span>
+                <span class="course-stat-val">—/—</span>
+              </div>
+              <div class="course-stat">
+                <span class="course-stat-label">Điểm TB</span>
+                <span class="course-stat-val">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end left -->
+
+      <!-- CỘT PHẢI -->
+      <div class="right-panel">
+
+        <div class="panel-card text-center">
+          <div style="width:52px;height:52px;border-radius:12px;background:#e3f2fd;
+                      display:flex;align-items:center;justify-content:center;
+                      font-size:22px;margin:0 auto 8px;">🎯</div>
+          <div style="font-size:11px;color:#6b7280;">Mục tiêu của bạn</div>
+          <div style="font-size:16px;font-weight:800;color:#6b7280;margin-bottom:10px;">Chưa chọn</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline-secondary btn-sm" style="flex:1;font-weight:600;">Quay lại</button>
+            <button class="btn btn-primary btn-sm" style="flex:1;font-weight:600;">Xem tiếp</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:12px;">Báo cáo chuyên cần</div>
+          <div style="display:flex;align-items:center;justify-content:center;
+                      width:80px;height:80px;border-radius:50%;
+                      background:#e3f2fd;border:3px solid #bbdefb;
+                      margin:0 auto 12px;font-size:12px;font-weight:700;
+                      text-align:center;color:#1e88e5;line-height:1.2;">
+            <div>Chưa<br>có dữ liệu</div>
+          </div>
+          <div class="attend-item">
+            <div class="attend-dot" style="background:#1e88e5;"></div>
+            Đã tham gia
+            <span style="margin-left:auto;font-weight:600;color:#1a1a2e;">0 buổi</span>
+          </div>
+          <div class="attend-item">
+            <div class="attend-dot" style="background:#bbdefb;"></div>
+            Đã nghỉ
+            <span style="margin-left:auto;font-weight:600;color:#1a1a2e;">0 buổi</span>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Truy cập nhanh</div>
+          <div class="quick-links">
+            <a th:href="@{/student/grades}"     class="quick-link"><i class="bi bi-bar-chart-line"></i> Xem điểm số</a>
+            <a th:href="@{/student/schedule}"   class="quick-link"><i class="bi bi-calendar-week"></i> Thời khóa biểu</a>
+            <a th:href="@{/student/courses}"    class="quick-link"><i class="bi bi-search"></i> Tìm khóa học</a>
+            <a th:href="@{/student/ai-consult}" class="quick-link"><i class="bi bi-robot"></i> Tư vấn AI</a>
+          </div>
+        </div>
+
+      </div><!-- end right -->
+    </div><!-- end dash-grid -->
+
+  </main>
+</div>
+<footer th:replace="~{common/layout :: footer}"></footer>
+<div th:replace="~{common/layout :: scripts}"></div>
+</body>
+</html>

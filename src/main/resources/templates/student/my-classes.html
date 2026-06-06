@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+
+<head th:replace="~{common/layout :: head('Khóa học của tôi')}"></head>
+
+<body>
+<header th:replace="~{common/layout :: header}"></header>
+
+<div id="lc-layout">
+  <nav th:replace="~{common/layout :: sidebar}"></nav>
+
+  <main id="lc-main" class="main">
+    <style>
+      .lc-page-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+      .lc-page-title { font-size:20px; font-weight:800; color:var(--text-main); }
+      .lc-page-info  { font-size:13px; color:var(--text-muted); }
+      .lc-page-info strong { color:var(--text-main); }
+      .lc-btn-add { background:var(--primary); color:#fff; border:none; border-radius:7px; padding:8px 16px; font-size:13px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-family:var(--font); transition:background .15s; }
+      .lc-btn-add:hover { background:var(--primary-dark); color:#fff; }
+      .lc-sec-head { font-size:14px; font-weight:700; color:var(--text-main); margin:18px 0 10px; padding-bottom:7px; border-bottom:2px solid var(--primary-mid); }
+      .lc-class-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(315px, 1fr)); gap:12px; }
+      .lc-class-card { background:#fff; border:1.5px solid var(--border); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; transition:box-shadow .2s, transform .15s; }
+      .lc-class-card:hover { box-shadow:0 6px 20px rgba(30,136,229,.13); transform:translateY(-3px); }
+      .lc-class-card.status-ongoing  { border-left:3px solid #22c55e; }
+      .lc-class-card.status-upcoming { border-left:3px solid var(--primary); }
+      .lc-class-card.status-finished { border-left:3px solid #9ca3af; }
+      .lc-class-thumb { width:100%; aspect-ratio:21/9; overflow:hidden; flex-shrink:0; position:relative; background:#f3f4f6; }
+      .lc-class-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
+      .lc-class-card:hover .lc-class-thumb img { transform:scale(1.05); }
+      .lc-class-pill { position:absolute; top:7px; right:7px; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; }
+      .lc-class-body { padding:10px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
+      .lc-class-name { font-size:13px; font-weight:700; color:var(--text-main); line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .lc-level-badge { display:inline-block; background:var(--primary-light); color:var(--primary); font-size:10px; font-weight:600; padding:2px 8px; border-radius:20px; width:fit-content; }
+      .lc-class-meta { font-size:11px; color:var(--text-muted); display:flex; align-items:flex-start; gap:5px; line-height:1.35; }
+      .lc-class-meta i { flex-shrink:0; margin-top:1px; font-size:11px; }
+      .lc-class-footer { padding:8px 12px 10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:6px; }
+      .lc-tuition-label { font-size:10px; color:var(--text-light); }
+      .lc-tuition-price { font-size:14px; font-weight:800; color:var(--primary); }
+      .lc-btn-grade { display:inline-flex; align-items:center; gap:4px; background:var(--primary-light); color:var(--primary); border:none; border-radius:6px; padding:5px 10px; font-size:11px; font-weight:600; text-decoration:none; white-space:nowrap; font-family:var(--font); transition:background .15s; }
+      .lc-btn-grade:hover { background:var(--primary); color:#fff; }
+      .lc-empty { text-align:center; padding:48px 20px; color:var(--text-muted); }
+      .lc-empty i { font-size:3rem; display:block; margin-bottom:12px; color:var(--primary-mid); }
+    </style>
+
+    <div class="lc-page-bar fade-in-up">
+      <div>
+        <div class="lc-page-title">Khóa học của tôi</div>
+        <div class="lc-page-info mt-1">
+          <strong th:text="${activeCount}">0</strong> lớp đang học &nbsp;·&nbsp;
+          <strong th:text="${totalCount}">0</strong> tổng cộng
+        </div>
+      </div>
+      <a th:href="@{/student/courses}" class="lc-btn-add">
+        <i class="bi bi-plus-circle-fill"></i>Đăng ký thêm
+      </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(myClasses)}" class="lc-card fade-in-up">
+      <div class="lc-empty">
+        <i class="bi bi-journals"></i>
+        <p>Bạn chưa đăng ký lớp học nào.</p>
+        <a th:href="@{/student/courses}" class="lc-btn-add" style="margin-top:4px;"><i class="bi bi-search"></i>Xem khóa học đang mở</a>
+      </div>
+    </div>
+
+    <th:block th:if="${not #lists.isEmpty(myClasses)}">
+      <div class="lc-sec-head fade-in-up" th:if="${#lists.isEmpty(myClasses.?[classStatus == 'ongoing']) == false}">Khoá học thường</div>
+      <div class="lc-class-grid fade-in-up" th:if="${#lists.isEmpty(myClasses.?[classStatus == 'ongoing']) == false}">
+        <div th:each="cl,st : ${myClasses.?[classStatus == 'ongoing']}" class="lc-class-card status-ongoing">
+          <div class="lc-class-thumb">
+            <img th:src="@{/assets/img/news-1.jpg}" th:alt="${cl.courseName}" loading="lazy">
+            <span class="lc-class-pill bg-success text-white">Đang học</span>
+          </div>
+          <div class="lc-class-body">
+            <div class="lc-class-name" th:text="${cl.courseName}"></div>
+            <span class="lc-level-badge" th:text="${cl.levelName}"></span>
+            <div class="lc-class-meta">
+              <i class="bi bi-door-open-fill" style="color:var(--primary)"></i>
+              <span style="font-weight:600;color:var(--text-main)" th:text="${cl.className}"></span>
+            </div>
+            <div class="lc-class-meta">
+              <i class="bi bi-calendar3"></i>
+              <span th:text="${cl.scheduleInfo != null ? cl.scheduleInfo : 'Chưa có lịch học'}"></span>
+            </div>
+          </div>
+          <div class="lc-class-footer">
+            <div>
+              <div class="lc-tuition-label">Học phí</div>
+              <div class="lc-tuition-price"><span th:text="${#numbers.formatInteger(cl.tuitionFee, 3, 'COMMA')}"></span>đ</div>
+            </div>
+            <span th:if="${cl.paymentStatus == 'paid'}" class="badge bg-success rounded-pill"><i class="bi bi-check2-circle me-1"></i>Đã TT</span>
+            <span th:unless="${cl.paymentStatus == 'paid'}" class="badge bg-warning text-dark rounded-pill"><i class="bi bi-hourglass-split me-1"></i>Chờ TT</span>
+          </div>
+          <div style="padding:0 12px 10px;">
+            <a th:href="@{/student/grades(classId=${cl.classId})}" class="lc-btn-grade" style="width:100%;justify-content:center;"><i class="bi bi-bar-chart-fill"></i>Xem điểm số</a>
+          </div>
+        </div>
+      </div>
+    </th:block>
+  </main>
+</div>
+
+<footer th:replace="~{common/layout :: footer}"></footer>
+<div th:replace="~{common/layout :: scripts}"></div>
+</body>
+</html>

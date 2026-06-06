@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+
+<head th:replace="~{common/layout :: head('Điểm số của tôi')}"></head>
+
+<body>
+<header th:replace="~{common/layout :: header}"></header>
+
+<div id="lc-layout">
+  <nav th:replace="~{common/layout :: sidebar}"></nav>
+
+  <main id="lc-main" class="main">
+    <style>
+      .lc-filter-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; }
+      .lc-filter-card label { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+      .lc-score-stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 20px; text-align: center; height: 100%; }
+      .lc-score-stat .num { font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+      .lc-score-stat .lbl { font-size: 12px; color: #9ca3af; }
+      .lc-grade-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+      .lc-grade-table th { background: #f9fafb; border-bottom: 2px solid #e5e7eb; padding: 10px 14px; font-size: 12px; color: #6b7280; }
+      .lc-grade-table td { padding: 12px 14px; vertical-align: middle; border-bottom: 1px solid #f3f4f6; }
+      .lc-score-cell { display: flex; align-items: baseline; gap: 2px; }
+      .lc-score-main { font-size: 16px; font-weight: 800; color: #0056d2; }
+      .lc-grade-bar { display: flex; align-items: center; gap: 8px; }
+      .lc-grade-bar-track { flex: 1; height: 7px; background: #f3f4f6; border-radius: 4px; overflow: hidden; }
+      .lc-grade-bar-fill { height: 100%; border-radius: 4px; }
+      .lc-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 14px 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; margin-top: 16px; }
+      .lc-empty { text-align: center; padding: 48px 20px; color: #9ca3af; }
+    </style>
+
+    <div class="pagetitle">
+      <h1>Điểm số của tôi</h1>
+    </div>
+
+    <div class="lc-filter-card">
+      <form method="get" th:action="@{/student/grades}">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label>Xem điểm theo lớp</label>
+            <select name="classId" class="form-select" onchange="this.form.submit()">
+              <option value="">-- Tất cả lớp của tôi --</option>
+              <option th:each="cl : ${myEnrolledClasses}" th:value="${cl[0]}" th:selected="${cl[0] == filterClassId}" th:text="${cl[1] + ' — ' + cl[2]}"></option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="border-radius:10px; border:1px solid #e5e7eb; box-shadow:none; overflow:hidden;">
+      <div class="card-body p-0">
+        <div style="padding:16px 20px; border-bottom:1px solid #f3f4f6; font-weight:700;">Bảng điểm chi tiết</div>
+        
+        <div th:if="${#lists.isEmpty(grades)}" class="lc-empty">
+          <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+          <p>Chưa có dữ liệu điểm số nào được nhập.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer th:replace="~{common/layout :: footer}"></footer>
+<div th:replace="~{common/layout :: scripts}"></div>
+</body>
+</html>

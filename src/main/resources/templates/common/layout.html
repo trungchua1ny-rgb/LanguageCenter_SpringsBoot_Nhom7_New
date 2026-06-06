@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' – Language Center'">Language Center</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary:       #1e88e5;
+            --primary-dark:  #1565c0;
+            --primary-light: #e3f2fd;
+            --primary-mid:   #bbdefb;
+            --accent:        #f44336;
+            --accent-orange: #ff7043;
+            --sidebar-w:     200px;
+            --header-h:      56px;
+            --text-main:     #1a1a2e;
+            --text-muted:    #6b7280;
+            --text-light:    #9ca3af;
+            --border:        #e5e7eb;
+            --bg-page:       #f4f6f9;
+            --bg-white:      #ffffff;
+            --radius:        10px;
+            --shadow-sm:     0 1px 3px rgba(0,0,0,.08);
+            --shadow-md:     0 4px 12px rgba(0,0,0,.1);
+            --font:          'Be Vietnam Pro', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-size: 14px;
+            min-height: 100vh;
+        }
+
+        /* ═══════════════ HEADER ═══════════════ */
+        #lc-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--header-h);
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            z-index: 1000;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .lc-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+        }
+        .lc-logo-icon {
+            width: 36px; height: 36px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 800; font-size: 16px;
+        }
+        .lc-logo-text {
+            font-size: 15px; font-weight: 700;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+        .lc-logo-text span {
+            display: block;
+            font-size: 10px; font-weight: 400;
+            color: var(--text-muted);
+            letter-spacing: .5px;
+        }
+
+        .lc-search {
+            flex: 1;
+            max-width: 480px;
+            position: relative;
+        }
+        .lc-search input {
+            width: 100%;
+            height: 36px;
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 0 16px 0 38px;
+            font-family: var(--font);
+            font-size: 13px;
+            outline: none;
+            background: var(--bg-page);
+            transition: border-color .2s, background .2s;
+        }
+        .lc-search input:focus {
+            border-color: var(--primary);
+            background: white;
+        }
+        .lc-search .search-icon {
+            position: absolute;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .lc-header-right {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .lc-icon-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            position: relative;
+            transition: background .15s;
+        }
+        .lc-icon-btn:hover { background: var(--primary-light); color: var(--primary); }
+
+        .lc-notif-text {
+            font-size: 13px; font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: background .15s;
+            white-space: nowrap;
+        }
+        .lc-notif-text:hover { background: var(--primary-light); color: var(--primary); }
+
+        .lc-user-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background .15s;
+            position: relative;
+        }
+        .lc-user-area:hover { background: var(--primary-light); }
+
+        .lc-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .lc-user-name {
+            font-size: 13px; font-weight: 600;
+            color: var(--text-main);
+            max-width: 120px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lc-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            min-width: 200px;
+            padding: 6px 0;
+            display: none;
+            z-index: 999;
+        }
+        .lc-dropdown.open { display: block; }
+        .lc-dropdown a {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 16px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 13px;
+            transition: background .15s;
+        }
+        .lc-dropdown a:hover { background: var(--primary-light); color: var(--primary); }
+        .lc-dropdown a.danger { color: var(--accent); }
+        .lc-dropdown a.danger:hover { background: #fef2f2; }
+        .lc-dropdown-divider {
+            height: 1px; background: var(--border); margin: 4px 0;
+        }
+
+        /* ═══════════════ LAYOUT ═══════════════ */
+        #lc-layout {
+            display: flex;
+            padding-top: var(--header-h);
+            min-height: 100vh;
+        }
+
+        /* ═══════════════ SIDEBAR ═══════════════ */
+        #lc-sidebar {
+            position: fixed;
+            top: var(--header-h);
+            left: 0;
+            width: var(--sidebar-w);
+            height: calc(100vh - var(--header-h));
+            background: var(--bg-white);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 100;
+            padding: 12px 0;
+        }
+
+        #lc-sidebar::-webkit-scrollbar { width: 3px; }
+        #lc-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        .lc-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+            position: relative;
+            border-left: 3px solid transparent;
+        }
+        .lc-nav-item:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .lc-nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+        .lc-nav-item i {
+            font-size: 16px;
+            width: 18px;
+            flex-shrink: 0;
+        }
+        .lc-nav-item .nav-arrow {
+            margin-left: auto;
+            font-size: 11px;
+            transition: transform .2s;
+        }
+        .lc-nav-item.expanded .nav-arrow { transform: rotate(90deg); }
+
+        .lc-submenu {
+            display: none;
+            background: var(--bg-page);
+        }
+        .lc-submenu.open { display: block; }
+        .lc-submenu a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px 8px 44px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 12.5px;
+            transition: color .15s, background .15s;
+            border-left: 3px solid transparent;
+        }
+        .lc-submenu a:hover { color: var(--primary); background: var(--primary-light); }
+        .lc-submenu a.active {
+            color: var(--primary); font-weight: 600;
+            border-left-color: var(--primary);
+        }
+        .lc-submenu a::before {
+            content: ''; width: 5px; height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+
+        /* ═══════════════ MAIN CONTENT ═══════════════ */
+        #lc-main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            min-width: 0;
+            padding: 20px;
+        }
+
+        /* ═══════════════ UTILITY ═══════════════ */
+        .lc-card {
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .lc-card-body { padding: 16px; }
+
+        .lc-section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+        .lc-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .lc-view-all {
+            font-size: 12px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .lc-view-all:hover { text-decoration: underline; }
+
+        .lc-badge-status {
+            font-size: 12px; font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        .lc-badge-ongoing   { color: #16a34a; background: #dcfce7; }
+        .lc-badge-upcoming  { color: var(--primary); background: var(--primary-light); }
+        .lc-badge-finished  { color: #dc2626; background: #fee2e2; }
+        .lc-badge-pending   { color: #d97706; background: #fef3c7; }
+        .lc-badge-paid      { color: #16a34a; background: #dcfce7; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-up { animation: fadeInUp .35s ease both; }
+
+        /* ═══════════════ CHATBOT (Student only) ═══════════════ */
+        #lcChatBtn {
+            position: fixed; bottom: 24px; right: 24px;
+            width: 52px; height: 52px; border-radius: 50%;
+            background: var(--primary); color: #fff; border: none;
+            box-shadow: 0 4px 16px rgba(30,136,229,.45);
+            cursor: pointer; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; transition: transform .2s, background .2s;
+        }
+        #lcChatBtn:hover { background: var(--primary-dark); transform: scale(1.08); }
+        #lcChatBtn .dot {
+            position: absolute; top: 5px; right: 5px;
+            width: 12px; height: 12px; background: #f44336;
+            border-radius: 50%; border: 2px solid #fff;
+        }
+        #lcChatBox {
+            position: fixed; bottom: 88px; right: 24px;
+            width: 360px; max-height: 500px;
+            background: #fff; border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.15);
+            z-index: 9998; display: none; flex-direction: column;
+            overflow: hidden; border: 1px solid var(--border);
+            font-family: var(--font);
+        }
+        #lcChatBox.open { display: flex; }
+        #lcChatBox .cb-head {
+            background: var(--primary); color: #fff;
+            padding: 12px 16px;
+            display: flex; align-items: center;
+            justify-content: space-between; flex-shrink: 0;
+        }
+        #lcChatBox .cb-head .title {
+            font-size: 14px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+        #lcChatBox .cb-head .close {
+            background: none; border: none;
+            color: rgba(255,255,255,.8); font-size: 18px;
+            cursor: pointer; line-height: 1;
+        }
+        #lcChatMsgs {
+            flex: 1; overflow-y: auto; padding: 12px;
+            background: #f8f9fa; display: flex;
+            flex-direction: column; gap: 8px;
+        }
+        .cb-msg {
+            max-width: 82%; padding: 8px 12px;
+            border-radius: 12px; font-size: 13px;
+            line-height: 1.5; white-space: pre-wrap;
+        }
+        .cb-msg.user {
+            align-self: flex-end;
+            background: var(--primary); color: #fff;
+            border-bottom-right-radius: 3px;
+        }
+        .cb-msg.bot {
+            align-self: flex-start;
+            background: #fff; border: 1px solid var(--border);
+            border-bottom-left-radius: 3px;
+        }
+        #lcChatBox .cb-input {
+            display: flex; border-top: 1px solid var(--border); flex-shrink: 0;
+        }
+        #lcChatBox .cb-input textarea {
+            flex: 1; border: none; resize: none; padding: 10px 12px;
+            font-size: 13px; outline: none; font-family: var(--font);
+        }
+        #lcChatBox .cb-input .send {
+            width: 46px; background: var(--primary); color: #fff;
+            border: none; cursor: pointer; font-size: 16px;
+            transition: background .2s;
+        }
+        #lcChatBox .cb-input .send:hover { background: var(--primary-dark); }
+        #lcChatBox .cb-input .send:disabled { background: #9ca3af; }
+
+        @media (max-width: 768px) {
+            :root { --sidebar-w: 0px; }
+            #lc-sidebar { transform: translateX(-200px); transition: transform .3s; }
+            #lc-sidebar.mobile-open { transform: translateX(0); width: 200px; }
+        }
+    </style>
+</head>
+
+<header th:fragment="header" id="lc-header">
+
+    <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')" class="lc-logo">
+        <div class="lc-logo-icon">LC</div>
+        <div class="lc-logo-text">
+            Language Center
+            <span>Education &amp; Training</span>
+        </div>
+    </a>
+    <a th:href="@{/student/dashboard}" sec:authorize="hasRole('STUDENT')" class="lc-logo">
+        <div class="lc-logo-icon">LC</div>
+        <div class="lc-logo-text">
+            Language Center
+            <span>Education &amp; Training</span>
+        </div>
+    </a>
+
+    <div class="lc-search">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" placeholder="Bạn đang tìm kiếm điều gì?">
+    </div>
+
+    <div class="lc-header-right">
+
+        <span class="lc-notif-text">
+            <i class="bi bi-bell me-1"></i>Thông báo
+        </span>
+
+        <button class="lc-icon-btn" title="Cảnh báo">
+            <i class="bi bi-exclamation-triangle"></i>
+        </button>
+
+        <div style="width:1px;height:24px;background:var(--border);margin:0 4px;"></div>
+
+        <div class="lc-user-area" onclick="toggleDropdown(this)">
+
+            <div class="lc-avatar"
+                 th:text="${#strings.substring(#authentication.principal.fullName, 0, 1).toUpperCase()}">U</div>
+            <span class="lc-user-name" sec:authentication="principal.fullName">User</span>
+            <i class="bi bi-chevron-down" style="font-size:11px;color:var(--text-muted);"></i>
+
+            <div class="lc-dropdown" id="userDropdown">
+                <div style="padding:10px 16px 8px;">
+                    <div style="font-weight:700;font-size:13px;" sec:authentication="principal.fullName">User</div>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+                        <span sec:authorize="hasRole('ADMIN')">Quản trị viên</span>
+                        <span sec:authorize="hasRole('STUDENT')">Học viên</span>
+                    </div>
+                </div>
+                <div class="lc-dropdown-divider"></div>
+                <a th:href="@{/profile}">
+                    <i class="bi bi-person"></i> Hồ sơ cá nhân
+                </a>
+                <a href="#">
+                    <i class="bi bi-gear"></i> Cài đặt
+                </a>
+                <div class="lc-dropdown-divider"></div>
+                <form th:action="@{/logout}" method="post" style="margin:0;">
+                    <button type="submit"
+                            style="display:flex;align-items:center;gap:10px;
+                                   padding:9px 16px;width:100%;background:none;
+                                   border:none;cursor:pointer;font-size:13px;
+                                   color:var(--accent);text-align:left;transition:background .15s;"
+                            onmouseover="this.style.background='#fef2f2'"
+                            onmouseout="this.style.background='none'">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<nav th:fragment="sidebar" id="lc-sidebar">
+    
+    <th:block th:with="uri=${currentUri != null ? currentUri : ''}">
+
+        <div sec:authorize="hasRole('STUDENT')">
+
+            <a th:href="@{/student/dashboard}"
+               th:classappend="${#strings.contains(uri, '/student/dashboard')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-grid-1x2"></i>
+                Tổng quan
+            </a>
+
+            <div th:classappend="${#strings.contains(uri, '/student/courses') or #strings.contains(uri, '/student/my-classes')} ? 'active expanded'"
+                 class="lc-nav-item"
+                 onclick="toggleSubmenu(this, 'sub-courses')">
+                <i class="bi bi-book"></i>
+                Khóa học
+                <i class="bi bi-chevron-right nav-arrow"></i>
+            </div>
+            <div th:classappend="${#strings.contains(uri, '/student/courses') or #strings.contains(uri, '/student/my-classes')} ? 'open'"
+                 class="lc-submenu" id="sub-courses">
+                <a th:href="@{/student/my-classes}"
+                   th:classappend="${#strings.contains(uri, '/student/my-classes')} ? 'active'">
+                    Khóa học của tôi
+                </a>
+                <a th:href="@{/student/courses}"
+                   th:classappend="${#strings.contains(uri, '/student/courses') and !#strings.contains(uri, 'my-classes')} ? 'active'">
+                    Khóa học để xuất
+                </a>
+            </div>
+
+            <a th:href="@{/student/schedule}"
+               th:classappend="${#strings.contains(uri, '/student/schedule')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-calendar-week"></i>
+                Lịch học
+            </a>
+
+            <a th:href="@{/student/grades}"
+               th:classappend="${#strings.contains(uri, '/student/grades')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-bar-chart-line"></i>
+                Điểm số
+            </a>
+
+            <div style="height:1px;background:var(--border);margin:8px 12px;"></div>
+
+            <a th:href="@{/student/ai-consult}"
+               th:classappend="${#strings.contains(uri, '/student/ai-consult')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-robot"></i>
+                Tư vấn AI lộ trình
+            </a>
+        </div>
+
+        <div sec:authorize="hasRole('ADMIN')">
+
+            <a th:href="@{/admin/dashboard}"
+               th:classappend="${#strings.contains(uri, '/admin/dashboard')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-grid-1x2"></i>
+                Tổng quan
+            </a>
+
+            <div style="padding:6px 16px 4px;font-size:10px;font-weight:700;
+                        color:var(--text-light);letter-spacing:.8px;text-transform:uppercase;">
+                QUẢN LÝ
+            </div>
+
+            <a th:href="@{/admin/courses}"
+               th:classappend="${#strings.contains(uri, '/admin/courses')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-book"></i>
+                Khóa học
+            </a>
+
+            <a th:href="@{/admin/classes}"
+               th:classappend="${#strings.contains(uri, '/admin/classes')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-door-open"></i>
+                Lớp học
+            </a>
+
+            <a th:href="@{/admin/students}"
+               th:classappend="${#strings.contains(uri, '/admin/students')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-people"></i>
+                Học viên
+            </a>
+
+            <a th:href="@{/admin/enrollments}"
+               th:classappend="${#strings.contains(uri, '/admin/enrollments')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-card-checklist"></i>
+                Duyệt đăng ký
+            </a>
+
+            <div style="padding:6px 16px 4px;font-size:10px;font-weight:700;
+                        color:var(--text-light);letter-spacing:.8px;text-transform:uppercase;">
+                HỌC VỤ
+            </div>
+
+            <a th:href="@{/admin/schedules}"
+               th:classappend="${#strings.contains(uri, '/admin/schedules')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-calendar3"></i>
+                Thời khóa biểu
+            </a>
+			
+			
+            <a th:href="@{/admin/grades}"
+               th:classappend="${#strings.contains(uri, '/admin/grades')} ? 'active'"
+               class="lc-nav-item">
+                <i class="bi bi-award"></i>
+                Điểm số
+            </a>
+
+        </div>
+    </th:block>
+</nav>
+
+<footer th:fragment="footer"
+        style="margin-left:var(--sidebar-w);padding:16px 20px;
+               border-top:1px solid var(--border);background:var(--bg-white);
+               font-size:12px;color:var(--text-muted);text-align:center;">
+    © 2026 Language Center · Đồ án môn học · Spring Boot
+</footer>
+
+<div th:fragment="scripts">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <div sec:authorize="hasRole('STUDENT')">
+        <button id="lcChatBtn" onclick="lcToggleChat()" title="Tư vấn AI">
+            <i class="bi bi-robot"></i>
+            <span class="dot"></span>
+        </button>
+
+        <div id="lcChatBox">
+            <div class="cb-head">
+                <div class="title"><i class="bi bi-robot"></i> Tư vấn AI lộ trình học</div>
+                <button class="close" onclick="lcToggleChat()">✕</button>
+            </div>
+            <div id="lcChatMsgs">
+                <div class="cb-msg bot">Xin chào! 👋 Tôi có thể tư vấn lộ trình học cho bạn. Hãy đặt câu hỏi nhé!</div>
+            </div>
+            <div class="cb-input">
+                <textarea id="lcChatInput" rows="2"
+                          placeholder="Nhập câu hỏi... (Enter gửi)"
+                          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();lcSend();}"></textarea>
+                <button class="send" id="lcSendBtn" onclick="lcSend()">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+        (function(){
+            const box  = document.getElementById('lcChatBox');
+            const msgs = document.getElementById('lcChatMsgs');
+            const inp  = document.getElementById('lcChatInput');
+            const btn  = document.getElementById('lcSendBtn');
+            const dot  = document.querySelector('#lcChatBtn .dot');
+
+            window.lcToggleChat = function() {
+                box.classList.toggle('open');
+                if (box.classList.contains('open')) {
+                    if (dot) dot.style.display = 'none';
+                    inp.focus();
+                    msgs.scrollTop = msgs.scrollHeight;
+                }
+            };
+
+            function addMsg(text, isUser) {
+                const d = document.createElement('div');
+                d.className = 'cb-msg ' + (isUser ? 'user' : 'bot');
+                d.textContent = text;
+                msgs.appendChild(d);
+                msgs.scrollTop = msgs.scrollHeight;
+            }
+
+            window.lcSend = async function() {
+                const q = inp.value.trim();
+                if (!q) return;
+                addMsg(q, true);
+                inp.value = '';
+                btn.disabled = true;
+
+                const typing = document.createElement('div');
+                typing.className = 'cb-msg bot';
+                typing.id = 'lc-typing';
+                typing.innerHTML = '<span style="opacity:.6">Đang soạn...</span>';
+                msgs.appendChild(typing);
+                msgs.scrollTop = msgs.scrollHeight;
+
+                try {
+                    const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
+                    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+                    const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+                    if (csrfHeader && csrfToken) headers[csrfHeader] = csrfToken;
+
+                    const p = new URLSearchParams();
+                    p.append('question', q);
+                    const r = await fetch('/student/ai-consult',
+                        { method: 'POST', headers: headers, body: p });
+                    const data = await r.json();
+                    document.getElementById('lc-typing')?.remove();
+                    addMsg(data.answer || ('⚠ ' + (data.error || 'Lỗi không xác định')), false);
+                } catch(e) {
+                    document.getElementById('lc-typing')?.remove();
+                    addMsg('⚠ Lỗi kết nối: ' + e.message, false);
+                } finally {
+                    btn.disabled = false;
+                    inp.focus();
+                }
+            };
+        })();
+        </script>
+    </div>
+
+    <script>
+        /* ── Dropdown user ── */
+        function toggleDropdown(el) {
+            const dd = el.querySelector('.lc-dropdown');
+            if (!dd) return;
+            
+            // Ngăn chặn sự kiện click bị "bong bóng" lên document
+            if (window.event) window.event.stopPropagation();
+            
+            dd.classList.toggle('open');
+            
+            // Hàm bắt sự kiện click ra ngoài để đóng
+            const closeHandler = function(e) {
+                if (!el.contains(e.target)) {
+                    dd.classList.remove('open');
+                    document.removeEventListener('click', closeHandler);
+                }
+            };
+            
+            if (dd.classList.contains('open')) {
+                document.addEventListener('click', closeHandler);
+            } else {
+                document.removeEventListener('click', closeHandler);
+            }
+        }
+
+        /* ── Sidebar submenu ── */
+        function toggleSubmenu(el, id) {
+            const sub = document.getElementById(id);
+            if (!sub) return;
+            
+            if (window.event) window.event.stopPropagation();
+
+            const isOpen = sub.classList.contains('open');
+            document.querySelectorAll('.lc-submenu').forEach(s => s.classList.remove('open'));
+            document.querySelectorAll('.lc-nav-item').forEach(n => n.classList.remove('expanded'));
+            
+            if (!isOpen) {
+                sub.classList.add('open');
+                el.classList.add('expanded');
+            }
+        }
+    </script>
+</div>
+</html>
